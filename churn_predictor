@@ -1,0 +1,72 @@
+import random
+
+def churn_predictor_game():
+    # 1. Dataset Generation (The "Ground Truth")
+    # Features: months_active, avg_usage_hrs, support_tickets
+    # Target: Will they churn? (True/False)
+    customers = [
+        {"id": 101, "months": 12, "usage": 20, "tickets": 0, "will_churn": False},
+        {"id": 102, "months": 2,  "usage": 2,  "tickets": 5, "will_churn": True},
+        {"id": 103, "months": 24, "usage": 15, "tickets": 1, "will_churn": False},
+        {"id": 104, "months": 1,  "usage": 1,  "tickets": 0, "will_churn": True},
+        {"id": 105, "months": 6,  "usage": 8,  "tickets": 3, "will_churn": True},
+    ]
+
+    print("--- 📉 THE CHURN PREDICTOR: ML SIM ---")
+    print("Mission: Build a heuristic model to predict if a customer will cancel.")
+    print("If you predict 'Churn', we send them a discount code.")
+
+    # 2. Model Training (Setting the Logic)
+    print("\n--- STEP 1: DEFINE YOUR HYPERPARAMETERS ---")
+    try:
+        usage_threshold = int(input("Churn if 'Average Usage' is below (try 5): "))
+        ticket_threshold = int(input("Churn if 'Support Tickets' is above (try 2): "))
+    except ValueError:
+        print("Invalid input. Using default settings (5, 2).")
+        usage_threshold, ticket_threshold = 5, 2
+
+    # 3. Model Inference (Making Predictions)
+    true_positives = 0  # We said churn, they did churn (Correct)
+    false_positives = 0 # We said churn, they stayed (Wasted discount)
+    false_negatives = 0 # We said stay, they churned (Lost customer)
+    true_negatives = 0  # We said stay, they stayed (Correct)
+
+    print("\n--- STEP 2: RUNNING INFERENCE ---")
+    for c in customers:
+        # Our "Model" Logic
+        prediction = c['usage'] < usage_threshold or c['tickets'] > ticket_threshold
+        actual = c['will_churn']
+
+        result = ""
+        if prediction == True and actual == True:
+            true_positives += 1
+            result = "✅ HIT (Correct Churn)"
+        elif prediction == True and actual == False:
+            false_positives += 1
+            result = "⚠️ FALSE ALARM (Wasted Discount)"
+        elif prediction == False and actual == True:
+            false_negatives += 1
+            result = "❌ MISS (Customer Lost)"
+        else:
+            true_negatives += 1
+            result = "⭐ STABLE (Correct Stay)"
+        
+        print(f"Customer {c['id']}: Prediction={prediction}, Actual={actual} | {result}")
+
+    # 4. Evaluation Metrics
+    # Precision: When we predict churn, how often are we right?
+    # Recall: Out of all who actually churned, how many did we find?
+    precision = true_positives / (true_positives + false_positives) if (true_positives + false_positives) > 0 else 0
+    recall = true_positives / (true_positives + false_negatives) if (true_positives + false_negatives) > 0 else 0
+
+    print("\n--- 📊 MODEL EVALUATION ---")
+    print(f"Precision: {precision:.2f} (Accuracy of 'Churn' alerts)")
+    print(f"Recall: {recall:.2f} (Percentage of leavers caught)")
+
+    if recall > 0.8 and precision > 0.6:
+        print("🏆 SENIOR DATA SCIENTIST: Your model is balanced and profitable!")
+    else:
+        print("📋 MODEL RETRAINING: Adjust your thresholds to catch more churners without wasting money.")
+
+if __name__ == "__main__":
+    churn_predictor_game()
